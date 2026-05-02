@@ -1,0 +1,8 @@
+-- Migration: version 2 → 3
+-- Adds the Museum table for map-only museum points of interest.
+CREATE TABLE Museum (
+    id        INTEGER NOT NULL PRIMARY KEY,
+    name      TEXT    NOT NULL,
+    latitude  REAL    NOT NULL,
+    longitude REAL    NOT NULL
+);

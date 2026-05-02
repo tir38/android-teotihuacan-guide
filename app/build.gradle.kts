@@ -1,7 +1,10 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.sqldelight)
 }
 
 android {
@@ -18,6 +21,19 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Read the Maps API key from local.properties and inject it into the manifest.
+        // Note: project.findProperty() reads gradle.properties, not local.properties,
+        // so we load the file explicitly here.
+        val localProps = Properties().also { props ->
+            rootProject.file("local.properties").takeIf { it.exists() }
+                ?.inputStream()?.use { props.load(it) }
+        }
+        val mapsApiKey = localProps.getProperty("MAPS_API_KEY") ?: ""
+        check(mapsApiKey.isNotBlank() && mapsApiKey != "YOUR_MAPS_API_KEY_HERE") {
+            "\n\nMissing Maps API key!\nAdd the following to local.properties:\n  MAPS_API_KEY=your_key_here\n"
+        }
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     buildTypes {
@@ -38,6 +54,17 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+// SQLDelight: generates typed Kotlin query functions from .sq files.
+sqldelight {
+    databases {
+        create("AppDatabase") {
+            packageName.set("io.jasonatwood.android.audioguide.data")
+            version = 3
+        }
     }
 }
 
@@ -50,11 +77,14 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    implementation(libs.androidx.compose.material.icons.extended)
+
+    // Google Maps (satellite view, markers, location)
+    implementation(libs.play.services.maps)
+    implementation(libs.maps.compose)
+
+    // SQLDelight (site database)
+    implementation(libs.sqldelight.android.driver)
+
     debugImplementation(libs.androidx.compose.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -1,0 +1,24 @@
+-- Table of notable sites inside the Teotihuacan archaeological complex.
+CREATE TABLE Site (
+    id             INTEGER NOT NULL PRIMARY KEY,
+    name           TEXT    NOT NULL,
+    latitude       REAL    NOT NULL,
+    longitude      REAL    NOT NULL,
+    description    TEXT    NOT NULL,
+    -- Name of the audio file in res/raw/ (without extension), e.g. "pyramid_of_the_sun".
+    -- NULL until the audio file has been added to the project.
+    audio_filename TEXT
+);
+
+-- Returns all sites ordered by id.
+getAllSites:
+SELECT * FROM Site ORDER BY id;
+
+-- Inserts or replaces a site, so re-seeding always reflects the latest content.
+insertSite:
+INSERT OR REPLACE INTO Site(id, name, latitude, longitude, description, audio_filename)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Returns the number of rows, used to detect an empty (unseeded) database.
+countSites:
+SELECT COUNT(*) FROM Site;

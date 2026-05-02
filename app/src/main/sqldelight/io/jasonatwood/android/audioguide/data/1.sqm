@@ -1,0 +1,3 @@
+-- Migration: version 1 → 2
+-- Adds the audio_filename column for per-site audio playback.
+ALTER TABLE Site ADD COLUMN audio_filename TEXT;

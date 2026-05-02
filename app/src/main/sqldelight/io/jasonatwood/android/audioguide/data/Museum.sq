@@ -1,0 +1,17 @@
+-- Table of museums within the Teotihuacan complex.
+-- Museums have no description or audio — they are map-only points of interest.
+CREATE TABLE Museum (
+    id        INTEGER NOT NULL PRIMARY KEY,
+    name      TEXT    NOT NULL,
+    latitude  REAL    NOT NULL,
+    longitude REAL    NOT NULL
+);
+
+-- Returns all museums ordered by id.
+getAllMuseums:
+SELECT * FROM Museum ORDER BY id;
+
+-- Inserts or replaces a museum, so re-seeding always reflects the latest content.
+insertMuseum:
+INSERT OR REPLACE INTO Museum(id, name, latitude, longitude)
+VALUES (?, ?, ?, ?);
